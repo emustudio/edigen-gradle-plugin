@@ -1,35 +1,23 @@
-/*
- * This file is part of edigen-gradle-plugin.
- *
- * Copyright (C) 2020-2023  Peter Jakubčo
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
- */
+/* SPDX-FileCopyrightText: 2020-2026 Peter Jakubčo
+   SPDX-License-Identifier: GPL-3.0-or-later */
 package net.emustudio.edigen.plugin
 
 /**
  * A command-line argument list for edigen.
  */
 class ArgumentList {
-    private List<String> arguments = new ArrayList<String>();
+    private final List<String> arguments = []
 
     void add(String argument) {
         arguments.add(argument);
     }
 
+    void addAll(String... args) {
+        arguments.addAll(args as List<String>)
+    }
+
     String[] get() {
-        return arguments.toArray(new String[0]);
+        return arguments.toArray(new String[0])
     }
 
     /**
@@ -40,8 +28,7 @@ class ArgumentList {
      */
     void addTemplate(String argument, File template) {
         if (template != null) {
-            add(argument);
-            add(template.getPath());
+            addAll(argument, template.path)
         }
     }
 
@@ -58,10 +45,9 @@ class ArgumentList {
         def packageDirectory = extractPackageDirectory(packageAndClass)
         def outputDirectory = directory.toPath().resolve(packageDirectory).toFile()
 
-        outputDirectory.mkdirs();
+        outputDirectory.mkdirs()
 
-        add(argument);
-        add(outputDirectory.getPath())
+        addAll(argument, outputDirectory.path)
     }
 
     /**
@@ -70,8 +56,9 @@ class ArgumentList {
      * @param flag the flag value
      */
     void addFlag(String argument, boolean flag) {
-        if (flag)
-            add(argument);
+        if (flag) {
+            add(argument)
+        }
     }
 
     /**
@@ -84,4 +71,3 @@ class ArgumentList {
         return packageAndClass.substring(0, dotIndex).replace('.', File.separator)
     }
 }
-

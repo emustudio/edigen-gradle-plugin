@@ -1,47 +1,38 @@
-/*
- * This file is part of edigen-gradle-plugin.
- *
- * Copyright (C) 2020-2023  Peter Jakubčo
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
- */
+/* SPDX-FileCopyrightText: 2020-2026 Peter Jakubčo
+   SPDX-License-Identifier: GPL-3.0-or-later */
 package net.emustudio.edigen.plugin
 
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.tasks.SourceSetContainer
 
 class EdigenPlugin implements Plugin<Project> {
-
     @Override
     void apply(Project project) {
-        project.with {
-            extensions.create('edigen', EdigenPluginExtension, project)
+        project.pluginManager.apply('java')
+        def extension = project.extensions.create('edigen', EdigenPluginExtension)
+        extension.specification.convention(project.layout.projectDirectory.file('src/main/edigen/cpu.eds'))
+        extension.decoderOutputDir.convention(project.layout.buildDirectory.dir('generated-sources/edigen'))
+        extension.debug.convention(false)
 
-            apply plugin: 'java'
-            tasks.create(name: 'generateSources', type: EdigenTask, {
-                group = "edigen"
-                description = "Generate sources from edigen specification"
-            })
+        def preparation = project.tasks.register('prepareEdigenSources', EdigenGenerationTask) {
+            description = 'Generate instruction decoder into private staging'
+            specification.set(extension.specification)
+            decoderName.set(extension.decoderName)
+            decoderTemplate.set(extension.decoderTemplate)
+            debug.set(extension.debug)
+            stagedSources.convention(project.layout.buildDirectory.dir('edigen-staging/generateSources'))
+        }
+        def generation = project.tasks.register('generateSources', EdigenTask) {
+            group = 'edigen'
+            description = 'Publish generated sources from edigen specification'
+            stagedSources.set(preparation.flatMap { it.stagedSources })
+            decoderName.set(extension.decoderName)
+            decoderOutputDir.set(extension.decoderOutputDir)
+        }
 
-            tasks.compileJava.dependsOn tasks.generateSources
-
-            afterEvaluate {
-                EdigenPluginExtension ext = extensions.getByType(EdigenPluginExtension)
-                sourceSets.main.java.srcDirs += [
-                        ext.disassemblerOutputDir, ext.decoderOutputDir
-                ]
-            }
+        project.extensions.getByType(SourceSetContainer).named('main') {
+            java.srcDir(project.files(generation.flatMap { it.decoderOutputDir }).builtBy(generation))
         }
     }
 }
