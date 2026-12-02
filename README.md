@@ -15,9 +15,22 @@ of emuStudio plugin development.
 
 NOTE: The plugin is compiled against Java 11 (file version 55). Earlier Java versions are thus not supported.
 
+Add Maven Central to the plugin repositories in `settings.gradle`:
+
+```groovy
+pluginManagement {
+  repositories {
+    mavenCentral()
+    gradlePluginPortal()
+  }
+}
 ```
+
+Apply the plugin in `build.gradle`:
+
+```groovy
 plugins {
-  id 'net.emustudio.edigen-gradle-plugin' version '1.6.0-SNAPSHOT'
+  id 'net.emustudio.edigen-gradle-plugin' version '1.6.0'
 }
 
 edigen {
@@ -109,10 +122,12 @@ Never commit these values to the repository.
 
    Snapshot versions are published to the Central Portal snapshots repository. Release versions are uploaded and, thanks
    to `publishToMavenCentral(true, DeploymentValidation.PUBLISHED)`, automatically released once validation succeeds.
-3. After a release, bump the version back to the next `-SNAPSHOT` version.
+3. Run `./gradlew publishToMavenLocal` to install the release in the local Maven repository.
+4. After a release, bump the build version on `develop` to the next `-SNAPSHOT` version.
 
 ### Automated deployment
 
-Pushing to the `master` branch triggers the `.github/workflows/deploy.yml` workflow, which runs `./gradlew publish`.
-The required secrets (`GPG_KEY`, `GPG_PASSWORD`, `SONATYPE_USERNAME`, `SONATYPE_PASSWORD`) are configured as GitHub
-Actions repository secrets, so a normal release only requires merging to `master`.
+Pushing to `main` triggers `.github/workflows/deploy.yml`. It runs `./gradlew publish` when the
+`GPG_KEY`, `SONATYPE_USERNAME`, and `SONATYPE_PASSWORD` GitHub Actions secrets are available.
+Set `GPG_PASSWORD` if the signing key requires a passphrase. If the workflow skips publishing, run the
+release command locally with the Central Portal credentials.
