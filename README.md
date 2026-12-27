@@ -74,8 +74,11 @@ without an ownership entry causes failure instead of being overwritten.
 When upgrading from a plugin version without ownership tracking, clean the old generated output once
 (`clean` suffices for the default directories). Keep the ownership file alongside outputs in custom directories.
 
-The decoder returns immutable instruction facts: address, length in memory cells, mnemonic, and encoding text.
-Separate disassembler configuration and generated disassembler classes are removed.
+The decoder returns emuLib's `DecodedInstruction` with the address, length, text, and opcode bytes. Generated decoders
+need emuLib 13. Separate disassembler configuration and generated disassembler classes are removed.
+
+Specifications are read and decoders written in UTF-8. If a specification contains non-ASCII characters, set
+`options.encoding = 'UTF-8'` for the `JavaCompile` tasks.
 
 ### Local generator verification
 
