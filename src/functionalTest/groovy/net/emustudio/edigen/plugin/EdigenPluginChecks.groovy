@@ -156,7 +156,7 @@ tasks.register('checkGenerationLog') {
     void explicitDebugShowsAstWithoutGradleDebug() {
         new File(projectDir, 'build.gradle') << '\nedigen { debug = true }\n'
         def result = runner('generateSources').build()
-        assertTrue(result.output.contains('AST after ResolveNamesVisitor:'))
+        assertTrue(result.output.contains('AST after ResolveNames:'))
         assertTrue(result.output.contains('Generation completed in '))
     }
 
